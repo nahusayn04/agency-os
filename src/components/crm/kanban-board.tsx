@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { Send, Star } from "lucide-react";
 import {
@@ -36,6 +36,7 @@ import { CallLink } from "@/components/crm/call-link";
 import { useCrmFilters } from "@/components/crm/crm-filters";
 import { BulkMenu } from "@/components/crm/crm-bulk-menu";
 import { CategoryPicker } from "@/components/crm/category-picker";
+import { buildCityMap, cityKey, OTHER_CITY } from "@/lib/crm/lead-city";
 import {
   categoryKey,
   getLeadCategory,
@@ -1110,6 +1111,8 @@ export function KanbanBoard({
     assignedTo: assignedToFilter,
     categories: categoryFilter,
     setAvailableCategories,
+    cities: cityFilter,
+    setAvailableCities,
   } = useCrmFilters();
   const [search, setSearch] = useState("");
 
@@ -1521,6 +1524,28 @@ export function KanbanBoard({
     );
   }, [items, setAvailableCategories]);
 
+  // City of every lead, read from the card's address / notes / name.
+  const cityById = useMemo(() => buildCityMap(items), [items]);
+
+  // Tell the header filter which cities exist (with counts).
+  useEffect(() => {
+    const counts = new Map<string, { name: string; count: number }>();
+    cityById.forEach((name) => {
+      const key = cityKey(name);
+      const cur = counts.get(key);
+      if (cur) cur.count += 1;
+      else counts.set(key, { name, count: 1 });
+    });
+    setAvailableCities(
+      Array.from(counts.values()).sort(
+        (a, b) =>
+          (a.name === OTHER_CITY ? 1 : 0) - (b.name === OTHER_CITY ? 1 : 0) ||
+          b.count - a.count ||
+          a.name.localeCompare(b.name)
+      )
+    );
+  }, [cityById, setAvailableCities]);
+
   const filteredItems = items.filter((l) => {
     if (assignedToFilter !== "all" && l.assignee.id !== assignedToFilter) {
       return false;
@@ -1536,6 +1561,13 @@ export function KanbanBoard({
     if (
       categoryFilter.length > 0 &&
       !categoryFilter.includes(categoryKey(getLeadCategory(l)))
+    ) {
+      return false;
+    }
+
+    if (
+      cityFilter.length > 0 &&
+      !cityFilter.includes(cityKey(cityById.get(l.id) ?? OTHER_CITY))
     ) {
       return false;
     }
@@ -1557,6 +1589,7 @@ export function KanbanBoard({
     assignedToFilter !== "all" ||
     followupFilter !== "all" ||
     categoryFilter.length > 0 ||
+    cityFilter.length > 0 ||
     search.trim() !== "";
 
   const colors = STAGE_COLORS[activeStage];

@@ -32,6 +32,12 @@ type FiltersCtx = {
   /** Categories present in the current leads, with counts (set by the board). */
   availableCategories: { name: string; count: number }[];
   setAvailableCategories: (v: { name: string; count: number }[]) => void;
+  /** Selected city tags (lowercase keys). Empty = all. */
+  cities: string[];
+  toggleCity: (key: string) => void;
+  /** Cities present in the current leads, with counts (set by the board). */
+  availableCities: { name: string; count: number }[];
+  setAvailableCities: (v: { name: string; count: number }[]) => void;
   activeCount: number;
   clear: () => void;
 };
@@ -46,6 +52,20 @@ export function CrmFiltersProvider({ children }: { children: ReactNode }) {
   const [availableCategories, setAvailableCategoriesState] = useState<
     { name: string; count: number }[]
   >([]);
+
+  const [cities, setCities] = useState<string[]>([]);
+  const [availableCities, setAvailableCitiesState] = useState<
+    { name: string; count: number }[]
+  >([]);
+
+  const setAvailableCities = useCallback(
+    (next: { name: string; count: number }[]) => {
+      setAvailableCitiesState((cur) =>
+        JSON.stringify(cur) === JSON.stringify(next) ? cur : next
+      );
+    },
+    []
+  );
 
   const setAvailableCategories = useCallback(
     (next: { name: string; count: number }[]) => {
@@ -69,17 +89,35 @@ export function CrmFiltersProvider({ children }: { children: ReactNode }) {
         ),
       availableCategories,
       setAvailableCategories,
+      cities,
+      toggleCity: (key) =>
+        setCities((cur) =>
+          cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key]
+        ),
+      availableCities,
+      setAvailableCities,
       activeCount:
         (followup !== "all" ? 1 : 0) +
         (assignedTo !== "all" ? 1 : 0) +
-        (categories.length > 0 ? 1 : 0),
+        (categories.length > 0 ? 1 : 0) +
+        (cities.length > 0 ? 1 : 0),
       clear: () => {
         setFollowup("all");
         setAssignedTo("all");
         setCategories([]);
+        setCities([]);
       },
     }),
-    [followup, assignedTo, categories, availableCategories, setAvailableCategories]
+    [
+      followup,
+      assignedTo,
+      categories,
+      availableCategories,
+      setAvailableCategories,
+      cities,
+      availableCities,
+      setAvailableCities,
+    ]
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
@@ -110,6 +148,9 @@ export function CrmFilterButton({
     categories,
     toggleCategory,
     availableCategories,
+    cities,
+    toggleCity,
+    availableCities,
     activeCount,
     clear,
   } = useCrmFilters();
@@ -232,6 +273,34 @@ export function CrmFilterButton({
                           key={key}
                           type="button"
                           onClick={() => toggleCategory(key)}
+                          aria-pressed={active}
+                          className={
+                            "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors " +
+                            (active
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-border bg-card text-muted-foreground")
+                          }
+                        >
+                          {c.name} <span className="opacity-70">{c.count}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {availableCities.length > 0 && (
+                <div className="mt-4">
+                  <p className="mb-2 text-xs font-medium text-muted-foreground">City</p>
+                  <div className="flex flex-wrap gap-2">
+                    {availableCities.map((c) => {
+                      const key = c.name.toLowerCase();
+                      const active = cities.includes(key);
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => toggleCity(key)}
                           aria-pressed={active}
                           className={
                             "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors " +

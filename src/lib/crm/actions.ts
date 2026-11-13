@@ -18,6 +18,13 @@ import {
 } from "@/lib/types/crm";
 import { normalizeCategory } from "@/lib/crm/lead-category";
 import {
+  DUPLICATE_DB_MESSAGE,
+  duplicateMessage,
+  findLeadByPhone,
+  isDuplicateError,
+  phoneKey,
+} from "@/lib/crm/lead-phone";
+import {
   sanitizeChecklist,
   sanitizeCompetitors,
   sanitizeOnlinePresence,
@@ -120,6 +127,11 @@ export async function createLeadAction(formData: FormData) {
     return { error: "Enter a valid phone number." };
   }
 
+  const duplicate = await findLeadByPhone(phone);
+  if (duplicate) {
+    return { error: duplicateMessage(duplicate) };
+  }
+
   let dealValue: number | null = null;
   if (dealValueInput) {
     dealValue = Number(dealValueInput);
@@ -161,6 +173,7 @@ export async function createLeadAction(formData: FormData) {
     .single();
 
   if (error || !lead) {
+    if (isDuplicateError(error)) return { error: DUPLICATE_DB_MESSAGE };
     return { error: error?.message ?? "Failed to create lead." };
   }
 
@@ -673,6 +686,20 @@ export async function updateLeadAction(
     };
   }
 
+  // Phone number must stay unique across all leads.
+  if ("phone" in updates) {
+    const nextPhone = String(updates.phone ?? "").trim();
+    if (nextPhone && phoneKey(nextPhone) !== phoneKey(String(lead.phone ?? ""))) {
+      if (phoneKey(nextPhone).length !== 10) {
+        return { error: "Enter a valid phone number." };
+      }
+      const duplicate = await findLeadByPhone(nextPhone, leadId);
+      if (duplicate) {
+        return { error: duplicateMessage(duplicate) };
+      }
+    }
+  }
+
   const dbUpdates: Record<string, unknown> = {};
   const changes: Array<{
     field: string;
@@ -730,6 +757,7 @@ export async function updateLeadAction(
     .eq("id", leadId);
 
   if (updateError) {
+    if (isDuplicateError(updateError)) return { error: DUPLICATE_DB_MESSAGE };
     return { error: updateError.message };
   }
 

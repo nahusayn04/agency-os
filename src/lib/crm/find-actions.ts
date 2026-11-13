@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { requireUserProfile } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { LEAD_TEXT_MAX_LENGTH } from "@/lib/types/crm";
+import { DUPLICATE_DB_MESSAGE, isDuplicateError } from "@/lib/crm/lead-phone";
 
 export type FoundLeadInput = {
   name: string;
@@ -114,6 +115,9 @@ export async function addFoundLeadsAction(
 
   const { data: created, error } = await supabase.from("leads").insert(toInsert).select("id");
   if (error || !created) {
+    if (isDuplicateError(error)) {
+      return { ok: false, error: DUPLICATE_DB_MESSAGE };
+    }
     return { ok: false, error: error?.message ?? "Could not add the leads." };
   }
 

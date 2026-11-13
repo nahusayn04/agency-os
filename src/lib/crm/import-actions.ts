@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { requireUserProfile } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { LEAD_TEXT_MAX_LENGTH } from "@/lib/types/crm";
+import { DUPLICATE_DB_MESSAGE, isDuplicateError } from "@/lib/crm/lead-phone";
 
 export type ImportRow = { name: string; phone: string; address: string };
 
@@ -98,6 +99,9 @@ export async function importLeadsAction(rows: ImportRow[]): Promise<ImportResult
   const { data: created, error } = await supabase.from("leads").insert(toInsert).select("id");
 
   if (error || !created) {
+    if (isDuplicateError(error)) {
+      return { ok: false, error: DUPLICATE_DB_MESSAGE };
+    }
     return { ok: false, error: error?.message ?? "Failed to import leads." };
   }
 
