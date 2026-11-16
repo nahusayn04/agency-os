@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Funnel, X } from "lucide-react";
+import { Funnel, MapPin, Tag, X } from "lucide-react";
 
 export type FollowupFilter = "all" | "overdue" | "due_today" | "not_set";
 
@@ -155,6 +155,7 @@ export function CrmFilterButton({
     clear,
   } = useCrmFilters();
   const [open, setOpen] = useState(false);
+  const [openSection, setOpenSection] = useState<"category" | "city" | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -261,59 +262,92 @@ export function CrmFilterButton({
                 </div>
               )}
 
-              {availableCategories.length > 0 && (
+              {(availableCategories.length > 0 || availableCities.length > 0) && (
                 <div className="mt-4">
-                  <p className="mb-2 text-xs font-medium text-muted-foreground">Category</p>
-                  <div className="flex flex-wrap gap-2">
-                    {availableCategories.map((c) => {
-                      const key = c.name.toLowerCase();
-                      const active = categories.includes(key);
+                  <div className="grid grid-cols-2 gap-2">
+                    {(
+                      [
+                        ["category", "Category", Tag, categories.length, availableCategories.length],
+                        ["city", "City", MapPin, cities.length, availableCities.length],
+                      ] as const
+                    ).map(([k, label, Icon, selected, total]) => {
+                      const isOpen = openSection === k;
                       return (
                         <button
-                          key={key}
+                          key={k}
                           type="button"
-                          onClick={() => toggleCategory(key)}
-                          aria-pressed={active}
+                          disabled={total === 0}
+                          aria-expanded={isOpen}
+                          aria-label={label}
+                          onClick={() => setOpenSection(isOpen ? null : k)}
                           className={
-                            "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors " +
-                            (active
-                              ? "border-primary bg-primary text-primary-foreground"
+                            "relative flex flex-col items-center gap-1 rounded-xl border px-3 py-2.5 text-[11px] font-semibold transition-colors disabled:opacity-40 " +
+                            (isOpen || selected > 0
+                              ? "border-primary bg-primary/10 text-primary"
                               : "border-border bg-card text-muted-foreground")
                           }
                         >
-                          {c.name} <span className="opacity-70">{c.count}</span>
+                          <Icon size={20} />
+                          {label}
+                          {selected > 0 && (
+                            <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                              {selected}
+                            </span>
+                          )}
                         </button>
                       );
                     })}
                   </div>
-                </div>
-              )}
 
-              {availableCities.length > 0 && (
-                <div className="mt-4">
-                  <p className="mb-2 text-xs font-medium text-muted-foreground">City</p>
-                  <div className="flex flex-wrap gap-2">
-                    {availableCities.map((c) => {
-                      const key = c.name.toLowerCase();
-                      const active = cities.includes(key);
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          onClick={() => toggleCity(key)}
-                          aria-pressed={active}
-                          className={
-                            "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors " +
-                            (active
-                              ? "border-primary bg-primary text-primary-foreground"
-                              : "border-border bg-card text-muted-foreground")
-                          }
-                        >
-                          {c.name} <span className="opacity-70">{c.count}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  {openSection === "category" && (
+                    <div className="mt-3 flex max-h-52 flex-wrap gap-2 overflow-y-auto">
+                      {availableCategories.map((c) => {
+                        const key = c.name.toLowerCase();
+                        const active = categories.includes(key);
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            onClick={() => toggleCategory(key)}
+                            aria-pressed={active}
+                            className={
+                              "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors " +
+                              (active
+                                ? "border-primary bg-primary text-primary-foreground"
+                                : "border-border bg-card text-muted-foreground")
+                            }
+                          >
+                            {c.name} <span className="opacity-70">{c.count}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {openSection === "city" && (
+                    <div className="mt-3 flex max-h-52 flex-wrap gap-2 overflow-y-auto">
+                      {availableCities.map((c) => {
+                        const key = c.name.toLowerCase();
+                        const active = cities.includes(key);
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            onClick={() => toggleCity(key)}
+                            aria-pressed={active}
+                            className={
+                              "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors " +
+                              (active
+                                ? "border-primary bg-primary text-primary-foreground"
+                                : "border-border bg-card text-muted-foreground")
+                            }
+                          >
+                            {c.name} <span className="opacity-70">{c.count}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               )}
 
