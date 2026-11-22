@@ -15,6 +15,7 @@ import {
   markPendingCallLeft,
   readPendingCall,
   savePendingCall,
+  PENDING_CALL_KEY,
 } from "@/lib/crm/call-tracking";
 import { appendNote, formatCallbackLabel } from "@/components/crm/crm-dialogs";
 import {
@@ -44,6 +45,8 @@ const FOOTER = "sticky bottom-0 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]"
  */
 const AUTO_RETRY_FOLLOWUP = true;
 const RETRY_HOUR = 10;
+/** Max times the popup may appear for one call if it is dismissed without an outcome. */
+const MAX_SHOWS = 2;
 
 type Outcome = "not_picked" | "busy";
 const OUTCOME_LABEL: Record<Outcome, string> = {
@@ -132,8 +135,13 @@ export function PostCallPrompt() {
   const [note, setNote] = useState("");
   const [showNote, setShowNote] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Synchronous "popup is open" flag — state is stale when several events
+  // (visibilitychange / focus / pageshow) fire in the same tick.
+  const openRef = useRef(false);
 
   const openFor = useCallback(async (id: string) => {
+    if (openRef.current) return;
+    openRef.current = true;
     setLeadId(id);
     setLead(null);
     setLoadError(null);
@@ -155,7 +163,7 @@ export function PostCallPrompt() {
 
   const check = useCallback(
     (opts: { fresh: boolean }) => {
-      if (open) return;
+      if (openRef.current) return;
       // Notification tap: /crm?postcall=<leadId>
       const params = new URLSearchParams(window.location.search);
       const fromNotif = params.get("postcall");
@@ -167,7 +175,9 @@ export function PostCallPrompt() {
           "",
           window.location.pathname + (qs ? "?" + qs : "")
         );
-        void openFor(fromNotif);
+        // Stale notification (call already handled) -> ignore.
+        const pend = readPendingCall();
+        if (pend && pend.leadId === fromNotif) void openFor(fromNotif);
         return;
       }
       const call = readPendingCall();
@@ -176,11 +186,29 @@ export function PostCallPrompt() {
       // Came back after the app really went to background, or opened the app
       // fresh while a call is still waiting for its outcome.
       if (call.left || (opts.fresh && age > 8000)) {
+        const shown = call.shown ?? 0;
+        if (shown >= MAX_SHOWS) {
+          clearPendingCall();
+          return;
+        }
+        savePendingCall({ ...call, shown: shown + 1 });
         void openFor(call.leadId);
       }
     },
-    [open, openFor]
+    [openFor]
   );
+
+  // Handled in another tab/PWA window -> close this popup too.
+  useEffect(() => {
+    function onStorage(e: StorageEvent) {
+      if (e.key === PENDING_CALL_KEY && e.newValue === null && openRef.current) {
+        openRef.current = false;
+        setOpen(false);
+      }
+    }
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   useEffect(() => {
     check({ fresh: true });
@@ -205,6 +233,7 @@ export function PostCallPrompt() {
   }, [check]);
 
   function close(done: boolean) {
+    openRef.current = false;
     setOpen(false);
     if (done) {
       clearPendingCall();

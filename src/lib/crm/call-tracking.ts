@@ -12,6 +12,8 @@ export interface PendingCall {
   startedAt: number;
   /** true once the app went to the background after the call tap */
   left: boolean;
+  /** how many times the post-call popup has been shown for this call */
+  shown?: number;
 }
 
 export function savePendingCall(call: PendingCall) {
