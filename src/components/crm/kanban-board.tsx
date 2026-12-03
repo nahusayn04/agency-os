@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { Send, Star } from "lucide-react";
 import {
   updateLeadStageAction,
@@ -1583,7 +1584,11 @@ export function KanbanBoard({
     return true;
   });
 
-  const visibleLeads = filteredItems.filter((l) => l.stage === activeStage);
+  // Hot (starred) leads float to the top of the stage. Array.sort is stable,
+  // so within hot and non-hot groups the existing newest-first order stays.
+  const visibleLeads = filteredItems
+    .filter((l) => l.stage === activeStage)
+    .sort((a, b) => Number(b.is_hot_lead) - Number(a.is_hot_lead));
 
   const filtersActive =
     assignedToFilter !== "all" ||
@@ -1681,8 +1686,13 @@ export function KanbanBoard({
           }}
         >
           {visibleLeads.map((lead) => (
-            <LeadCard
+            <motion.div
               key={lead.id}
+              layout="position"
+              transition={{ type: "spring", stiffness: 380, damping: 36, mass: 0.8 }}
+              className="min-w-0"
+            >
+            <LeadCard
               lead={lead}
               onStageChange={handleStageChange}
               onAssigneeChange={handleAssigneeChange}
@@ -1711,6 +1721,7 @@ export function KanbanBoard({
               focused={focusedId === lead.id}
               onFocus={setFocusedId}
             />
+            </motion.div>
           ))}
         </div>
       )}

@@ -282,7 +282,15 @@ export function NotificationBell({ userId }: { userId: string }) {
   return (
     <div className="relative" ref={containerRef}>
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => {
+          // Phones: skip the cramped dropdown and open the full page.
+          if (window.matchMedia("(max-width: 639px)").matches) {
+            setIsOpen(false);
+            router.push("/notifications");
+            return;
+          }
+          setIsOpen(!isOpen);
+        }}
         className="relative p-2 rounded-md hover:bg-accent text-muted-foreground hover:text-foreground focus:outline-none"
         aria-label="Open notifications"
       >
