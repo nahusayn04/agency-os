@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { UserProfile, UserRole } from "@/lib/types/database";
@@ -7,7 +8,7 @@ function isUserRole(value: string): value is UserRole {
   return value === "super_admin" || value === "admin" || value === "member";
 }
 
-export async function requireUserProfile(): Promise<UserProfile> {
+async function loadUserProfile(): Promise<UserProfile> {
   const supabase = createClient();
   const {
     data: { user },
@@ -46,6 +47,11 @@ export async function requireUserProfile(): Promise<UserProfile> {
     role: profile.role,
   };
 }
+
+// cache() = layout, Header, Sidebar and the page share ONE auth + profile
+// lookup per request instead of repeating it. It is per-request only, so every
+// new request still re-verifies role and is_active from the database.
+export const requireUserProfile = cache(loadUserProfile);
 
 export async function requireRole(expectedRole: UserRole): Promise<UserProfile> {
   const profile = await requireUserProfile();

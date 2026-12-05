@@ -36,18 +36,19 @@ export default async function Header() {
 
   const supabase = createClient();
   const today = getTodayDateString();
-  const [todayCalls, unreadNotifications] = await Promise.all([
+  const [todayCalls, unreadNotifications, coldCallResult] = await Promise.all([
     getTodayCallsCount(profile.id),
     getUnreadNotificationCount(profile.id),
+    supabase
+      .from("tasks")
+      .select("status, mandatory_target_count")
+      .eq("assigned_to", profile.id)
+      .eq("is_mandatory", true)
+      .eq("mandatory_type", "cold_calls")
+      .eq("mandatory_date", today)
+      .maybeSingle(),
   ]);
-  const { data: coldCallTask, error: coldCallError } = await supabase
-    .from("tasks")
-    .select("status, mandatory_target_count")
-    .eq("assigned_to", profile.id)
-    .eq("is_mandatory", true)
-    .eq("mandatory_type", "cold_calls")
-    .eq("mandatory_date", today)
-    .maybeSingle();
+  const { data: coldCallTask, error: coldCallError } = coldCallResult;
 
   if (coldCallError) {
     console.error("Cold call task fetch failed:", coldCallError.message);
