@@ -1,3 +1,4 @@
+import { getTodayVisitsCount } from "@/lib/visits/data";
 import { requireRole } from "@/lib/auth/session";
 import { getTodayCallsCount } from "@/lib/crm/today-calls";
 import { getRoleDisplayName } from "@/lib/auth/roles";
@@ -17,7 +18,10 @@ import { buildKpis, getOverviewData, getOrgColdCalls } from "@/lib/dashboard/ove
 
 export default async function ManagerDashboardPage() {
   const profile = await requireRole("admin");
-  const todayCalls = await getTodayCallsCount(profile.id);
+  const [todayCalls, todayVisits] = await Promise.all([
+    getTodayCallsCount(profile.id),
+    getTodayVisitsCount(profile.id),
+  ]);
 
   // Writes to the DB (auto-checkout for stale sessions) — must finish
   // before we read is_checked_in below, so this stays sequential.
@@ -171,6 +175,7 @@ export default async function ManagerDashboardPage() {
         kpis={kpis}
         quickActions={[]}
         todayCalls={todayCalls}
+        todayVisits={todayVisits}
         canImport
         canCreateTask
         flashTask={myFlashTask ? <FlashTaskCard task={myFlashTask} /> : undefined}

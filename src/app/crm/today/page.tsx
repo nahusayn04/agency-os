@@ -1,3 +1,4 @@
+import { OutreachTabs } from "@/components/crm/outreach-tabs";
 import Link from "next/link";
 import { requireUserProfile } from "@/lib/auth/session";
 import { getTodayDateString } from "@/lib/auth/attendance";
@@ -68,7 +69,7 @@ export default async function TodayCallsPage({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Today&apos;s Calls</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Outreach</h1>
           <p className="text-sm text-muted-foreground">
             {total === 0
               ? "No calls pending."
@@ -77,6 +78,8 @@ export default async function TodayCallsPage({
         </div>
         <TodayDatePicker date={data.date} todayStr={todayStr} who={who} />
       </div>
+
+      <OutreachTabs active="calls" />
 
       {!isMember && (
         <div className="flex gap-2">

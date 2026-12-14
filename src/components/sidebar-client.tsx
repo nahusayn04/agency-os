@@ -35,7 +35,7 @@ export default function SidebarClient({ profile }: {
   const showTasksLink = ["admin", "super_admin"].includes(profile.role || "");
 
   const NavItem = ({ href, icon: Icon, label, badge }: { href: string; icon: typeof Menu; label: string; badge?: number }) => {
-    const active = pathname === href || pathname?.startsWith(href + "/");
+    const active = pathname === href || (pathname?.startsWith(href + "/") && !(href === "/crm" && /^\/crm\/(today|visits)$/.test(pathname))) || (href === "/crm/today" && pathname === "/crm/visits");
     return (
       <Link
         href={href}
@@ -83,7 +83,7 @@ export default function SidebarClient({ profile }: {
           <NavItem href={profile.dashboardPath} icon={LayoutDashboard} label="Dashboard" />
           {showTasksLink && <NavItem href="/tasks" icon={ClipboardList} label="Tasks" />}
           <NavItem href="/my-tasks" icon={CheckSquare} label="My Tasks" />
-          <NavItem href="/crm/today" icon={PhoneCall} label="Today's Calls" badge={profile.todayCalls} />
+          <NavItem href="/crm/today" icon={PhoneCall} label="Outreach" badge={profile.todayCalls} />
           <NavItem href="/crm" icon={BookUser} label="CRM" />
           <NavItem href="/notifications" icon={Bell} label="Notifications" badge={profile.unreadNotifications} />
           <NavItem href="/messages" icon={Mail} label="Messages" />

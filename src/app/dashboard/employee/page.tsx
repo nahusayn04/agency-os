@@ -1,3 +1,4 @@
+import { getTodayVisitsCount } from "@/lib/visits/data";
 import Link from "next/link";
 import { getTodayCallsCount } from "@/lib/crm/today-calls";
 import { requireRole } from "@/lib/auth/session";
@@ -19,7 +20,10 @@ import { buildKpis, getOverviewData, getLeadKpis } from "@/lib/dashboard/overvie
 
 export default async function EmployeeDashboardPage() {
   const profile = await requireRole("member");
-  const todayCalls = await getTodayCallsCount(profile.id);
+  const [todayCalls, todayVisits] = await Promise.all([
+    getTodayCallsCount(profile.id),
+    getTodayVisitsCount(profile.id),
+  ]);
 
   // Writes to the DB (auto-checkout for stale sessions) — must finish
   // before we read is_checked_in below, so this stays sequential.
@@ -169,6 +173,7 @@ export default async function EmployeeDashboardPage() {
         kpis={kpis}
         quickActions={[]}
         todayCalls={todayCalls}
+        todayVisits={todayVisits}
         canImport={false}
         canCreateTask={false}
         chips={[

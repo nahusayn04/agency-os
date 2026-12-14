@@ -397,6 +397,7 @@ export function DashboardOverview({
   quickActions,
   canImport,
   todayCalls,
+  todayVisits,
   cashflow,
 }: {
   data: OverviewData;
@@ -408,6 +409,7 @@ export function DashboardOverview({
   canImport: boolean;
   canCreateTask: boolean;
   todayCalls?: number;
+  todayVisits?: number;
   cashflow?: { kpis: Kpi[]; months: CashflowMonth[] };
 }) {
   const [importOpen, setImportOpen] = useState(false);
@@ -424,9 +426,9 @@ export function DashboardOverview({
                   href="/crm/today"
                   className="flex w-full items-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-3 py-2 text-[13px] font-semibold text-primary-foreground shadow-card sm:inline-flex sm:w-auto sm:gap-2 sm:px-4 sm:text-sm"
                 >
-                  <PhoneCall size={15} /> Today&apos;s Calls
+                  <PhoneCall size={15} /> Outreach
                   <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-white/25 px-1.5 text-xs font-bold">
-                    {todayCalls}
+                    {todayCalls + (todayVisits ?? 0)}
                   </span>
                 </Link>
               </motion.div>

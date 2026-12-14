@@ -10,6 +10,7 @@ import SidebarClient from "@/components/sidebar-client";
 import BottomNav from "@/components/bottom-nav";
 import { createClient } from "@/lib/supabase/server";
 import { getTodayDateString } from "@/lib/auth/attendance";
+import { getTodayVisitsCount } from "@/lib/visits/data";
 import { getTodayCallsCount } from "@/lib/crm/today-calls";
 import { getUnreadNotificationCount } from "@/lib/notifications/actions";
 import { PushInit } from "@/components/push-init";
@@ -36,7 +37,7 @@ export default async function Header() {
 
   const supabase = createClient();
   const today = getTodayDateString();
-  const [todayCalls, unreadNotifications, coldCallResult] = await Promise.all([
+  const [todayCalls, unreadNotifications, coldCallResult, todayVisits] = await Promise.all([
     getTodayCallsCount(profile.id),
     getUnreadNotificationCount(profile.id),
     supabase
@@ -47,6 +48,7 @@ export default async function Header() {
       .eq("mandatory_type", "cold_calls")
       .eq("mandatory_date", today)
       .maybeSingle(),
+    getTodayVisitsCount(profile.id),
   ]);
   const { data: coldCallTask, error: coldCallError } = coldCallResult;
 
@@ -60,7 +62,7 @@ export default async function Header() {
 
   return (
     <>
-      <Sidebar todayCalls={todayCalls} unreadNotifications={unreadNotifications} />
+      <Sidebar todayCalls={todayCalls + todayVisits} unreadNotifications={unreadNotifications} />
       <PushInit userId={profile.id} />
       <header
         className="sticky top-0 z-30 bg-primary text-primary-foreground shadow-card lg:ml-[var(--sidebar-w)] transition-[margin-left] duration-300 ease-in-out"
@@ -68,7 +70,7 @@ export default async function Header() {
       >
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
           <div className="flex items-center gap-3">
-            <SidebarClient profile={{ id: profile.id, name: displayName, role: profile.role, email: profile.email, dashboardPath, todayCalls, unreadNotifications }} />
+            <SidebarClient profile={{ id: profile.id, name: displayName, role: profile.role, email: profile.email, dashboardPath, todayCalls: todayCalls + todayVisits, unreadNotifications }} />
             <Link href={dashboardPath} className="text-base font-semibold lg:hidden">
               Nexone
             </Link>

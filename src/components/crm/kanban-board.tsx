@@ -1,5 +1,7 @@
 "use client";
 
+import { EditLead } from "@/components/visits/edit-field";
+import { VisitButton } from "@/components/visits/visit-button";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -806,13 +808,9 @@ function LeadCard({
 
       {/* Avatar + name / business */}
       <div className="flex items-start gap-3">
-        <Link
-          href={detailHref}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-base font-bold text-primary"
-        >
-          {(lead.name || "?").charAt(0).toUpperCase()}
-        </Link>
+        <EditLead leadId={lead.id} name={lead.name} address={lead.business_name ?? ""} light={lead.is_hot_lead} />
         <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-0.5">
           <Link
             href={detailHref}
             className={
@@ -822,6 +820,8 @@ function LeadCard({
           >
             {lead.name}
           </Link>
+          </div>
+          <div className="flex items-center gap-0.5">
           {lead.business_name && (
             <p
               className={
@@ -832,7 +832,9 @@ function LeadCard({
               {lead.business_name}
             </p>
           )}
+          </div>
         </div>
+        <VisitButton leadId={lead.id} />
         {canSelect && (
           <div className="flex shrink-0 items-center">
             <button

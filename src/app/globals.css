@@ -145,3 +145,10 @@ html {
 html::-webkit-scrollbar {
   display: none;
 }
+
+/* Keep the last item of every page above the mobile bottom bar. */
+@media (max-width: 1023px) {
+  body main {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}

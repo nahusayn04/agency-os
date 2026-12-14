@@ -42,7 +42,7 @@ function NavLink({
   badge?: number;
 }) {
   const pathname = usePathname();
-  const active = pathname === href || pathname?.startsWith(href + "/");
+  const active = pathname === href || (pathname?.startsWith(href + "/") && !(href === "/crm" && /^\/crm\/(today|visits)$/.test(pathname))) || (href === "/crm/today" && pathname === "/crm/visits");
   return (
     <Link
       href={href}
@@ -128,7 +128,7 @@ export default function SidebarDesktop({ dashboardPath, isFounder, showTasksLink
             <NavLink href="/tasks" icon={ClipboardList} label="Tasks" collapsed={collapsed} />
           )}
           <NavLink href="/my-tasks" icon={CheckSquare} label="My Tasks" collapsed={collapsed} />
-          <NavLink href="/crm/today" icon={PhoneCall} label="Today's Calls" collapsed={collapsed} badge={todayCalls} />
+          <NavLink href="/crm/today" icon={PhoneCall} label="Outreach" collapsed={collapsed} badge={todayCalls} />
           <NavLink href="/crm" icon={BookUser} label="CRM" collapsed={collapsed} />
           <NavLink href="/notifications" icon={Bell} label="Notifications" collapsed={collapsed} badge={unreadNotifications} />
           <NavLink href="/messages" icon={Mail} label="Messages" collapsed={collapsed} />
