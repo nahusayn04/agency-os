@@ -32,7 +32,6 @@ export default async function VisitsPage({ searchParams }: { searchParams: { all
         {admin && <Link className="text-sm font-semibold text-primary" href={all ? "/crm/visits" : "/crm/visits?all=1"}>{all ? "Show mine" : "Show everyone"}</Link>}
       </div>
       <OutreachTabs active="visits" />
-      <p className="text-sm text-muted-foreground">{visits.filter((v) => !v.done).length} pending, {visits.filter((v) => v.done).length} done</p>
       {failed ? (
         <p role="alert" className="text-sm text-red-600">Could not load visits. Run migration 029_visits.sql in Supabase. ({failed})</p>
       ) : (

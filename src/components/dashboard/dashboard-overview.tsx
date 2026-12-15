@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { animate, motion, useReducedMotion, type Variants } from "framer-motion";
-import { BookUser, Check, CheckSquare, FileText, PhoneCall, Plus, Search, Sparkles, Target, Trash2, Upload, UserPlus } from "lucide-react";
+import { BookUser, Check, CheckSquare, FileText, PhoneCall, MapPin, Plus, Search, Sparkles, Target, Trash2, Upload, UserPlus } from "lucide-react";
 import { ImportLeadsDialog } from "@/components/crm/import-leads-dialog";
 import { AiTalkDialog } from "@/components/ai/ai-talk-dialog";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
@@ -427,8 +427,11 @@ export function DashboardOverview({
                   className="flex w-full items-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-3 py-2 text-[13px] font-semibold text-primary-foreground shadow-card sm:inline-flex sm:w-auto sm:gap-2 sm:px-4 sm:text-sm"
                 >
                   <PhoneCall size={15} /> Outreach
-                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-white/25 px-1.5 text-xs font-bold">
-                    {todayCalls + (todayVisits ?? 0)}
+                  <span title="Calls" className="flex h-5 items-center gap-1 rounded-full bg-white/25 px-1.5 text-xs font-bold">
+                    <PhoneCall size={10} /> {todayCalls}
+                  </span>
+                  <span title="Visits" className="flex h-5 items-center gap-1 rounded-full bg-white/25 px-1.5 text-xs font-bold">
+                    <MapPin size={10} /> {todayVisits ?? 0}
                   </span>
                 </Link>
               </motion.div>

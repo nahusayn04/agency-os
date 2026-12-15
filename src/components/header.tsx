@@ -62,7 +62,7 @@ export default async function Header() {
 
   return (
     <>
-      <Sidebar todayCalls={todayCalls + todayVisits} unreadNotifications={unreadNotifications} />
+      <Sidebar todayCalls={todayCalls} todayVisits={todayVisits} unreadNotifications={unreadNotifications} />
       <PushInit userId={profile.id} />
       <header
         className="sticky top-0 z-30 bg-primary text-primary-foreground shadow-card lg:ml-[var(--sidebar-w)] transition-[margin-left] duration-300 ease-in-out"
@@ -70,7 +70,7 @@ export default async function Header() {
       >
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
           <div className="flex items-center gap-3">
-            <SidebarClient profile={{ id: profile.id, name: displayName, role: profile.role, email: profile.email, dashboardPath, todayCalls: todayCalls + todayVisits, unreadNotifications }} />
+            <SidebarClient profile={{ id: profile.id, name: displayName, role: profile.role, email: profile.email, dashboardPath, todayCalls, todayVisits, unreadNotifications }} />
             <Link href={dashboardPath} className="text-base font-semibold lg:hidden">
               Nexone
             </Link>

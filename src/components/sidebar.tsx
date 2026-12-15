@@ -4,9 +4,11 @@ import SidebarDesktop from "@/components/sidebar-desktop";
 
 export default async function Sidebar({
   todayCalls = 0,
+  todayVisits = 0,
   unreadNotifications = 0,
 }: {
   todayCalls?: number;
+  todayVisits?: number;
   unreadNotifications?: number;
 }) {
   const profile = await requireUserProfile();
@@ -21,6 +23,7 @@ export default async function Sidebar({
       isFounder={isFounder}
       showTasksLink={showTasksLink}
       todayCalls={todayCalls}
+      todayVisits={todayVisits}
       unreadNotifications={unreadNotifications}
     />
   );

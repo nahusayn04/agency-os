@@ -279,14 +279,14 @@ async function sendDailySummaries(dues: Due[], now: Date): Promise<number> {
   const isEvening = hour >= 18 && hour < 22;
   if (!isMorning && !isEvening) return 0;
 
-  type Counts = { callbacks: number; meetings: number; overdue: number };
+  type Counts = { callbacks: number; meetings: number; overdue: number; visits: number };
   const byUser = new Map<string, Counts>();
   const target = isMorning ? today : tomorrow;
 
   for (const d of dues) {
     if (d.snoozed) continue;
     const userId = d.lead.assigned_to!;
-    const c = byUser.get(userId) ?? { callbacks: 0, meetings: 0, overdue: 0 };
+    const c = byUser.get(userId) ?? { callbacks: 0, meetings: 0, overdue: 0, visits: 0 };
     const dueDay = istDateString(d.due);
     if (dueDay === target) {
       if (d.kind === "callback") c.callbacks += 1;
@@ -297,11 +297,29 @@ async function sendDailySummaries(dues: Due[], now: Date): Promise<number> {
     byUser.set(userId, c);
   }
 
+  // Visits planned for that day (meetings are already counted above).
+  const { data: visits } = await createAdminClient()
+    .from("leads")
+    .select("assigned_to,visit_to")
+    .is("deleted_at", null)
+    .is("visit_done_at", null)
+    .not("stage", "in", "(meeting,deal_won,deal_lost)")
+    .gte("visit_at", `${target}T00:00:00+05:30`)
+    .lte("visit_at", `${target}T23:59:59+05:30`);
+  for (const v of visits ?? []) {
+    const userId: string | null = v.visit_to ?? v.assigned_to;
+    if (!userId) continue;
+    const c = byUser.get(userId) ?? { callbacks: 0, meetings: 0, overdue: 0, visits: 0 };
+    c.visits += 1;
+    byUser.set(userId, c);
+  }
+
   for (const [userId, c] of byUser) {
-    if (c.callbacks + c.meetings + c.overdue === 0) continue;
+    if (c.callbacks + c.meetings + c.overdue + c.visits === 0) continue;
 
     const parts: string[] = [];
     if (c.callbacks) parts.push(`${c.callbacks} callback${c.callbacks > 1 ? "s" : ""}`);
+    if (c.visits) parts.push(`${c.visits} visit${c.visits > 1 ? "s" : ""}`);
     if (c.meetings) parts.push(`${c.meetings} meeting${c.meetings > 1 ? "s" : ""}`);
     let message = parts.length ? `${parts.join(", ")} ${isMorning ? "today" : "tomorrow"}.` : "";
     if (c.overdue) message += `${message ? " " : ""}${c.overdue} overdue from earlier days.`;

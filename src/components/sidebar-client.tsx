@@ -8,7 +8,7 @@ import { LogoutButton } from "@/components/logout-button";
 import { LayoutDashboard, ClipboardList, CheckSquare, BookUser, Mail, FileText, CalendarCheck, BarChart2, Target, Users, Wallet, PhoneCall, X, Menu, Receipt, Bell } from "lucide-react";
 
 export default function SidebarClient({ profile }: {
-  profile: { id: string; name: string; role: string; email?: string; dashboardPath: string; todayCalls?: number; unreadNotifications?: number }
+  profile: { id: string; name: string; role: string; email?: string; dashboardPath: string; todayCalls?: number; todayVisits?: number; unreadNotifications?: number }
 }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -34,7 +34,7 @@ export default function SidebarClient({ profile }: {
   const isFounder = profile.role === "super_admin";
   const showTasksLink = ["admin", "super_admin"].includes(profile.role || "");
 
-  const NavItem = ({ href, icon: Icon, label, badge }: { href: string; icon: typeof Menu; label: string; badge?: number }) => {
+  const NavItem = ({ href, icon: Icon, label, badge }: { href: string; icon: typeof Menu; label: string; badge?: number | string }) => {
     const active = pathname === href || (pathname?.startsWith(href + "/") && !(href === "/crm" && /^\/crm\/(today|visits)$/.test(pathname))) || (href === "/crm/today" && pathname === "/crm/visits");
     return (
       <Link
@@ -49,7 +49,7 @@ export default function SidebarClient({ profile }: {
         <Icon size={18} /> {label}
         {badge ? (
           <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white">
-            {badge > 99 ? "99+" : badge}
+            {typeof badge === "number" && badge > 99 ? "99+" : badge}
           </span>
         ) : null}
       </Link>
@@ -83,7 +83,7 @@ export default function SidebarClient({ profile }: {
           <NavItem href={profile.dashboardPath} icon={LayoutDashboard} label="Dashboard" />
           {showTasksLink && <NavItem href="/tasks" icon={ClipboardList} label="Tasks" />}
           <NavItem href="/my-tasks" icon={CheckSquare} label="My Tasks" />
-          <NavItem href="/crm/today" icon={PhoneCall} label="Outreach" badge={profile.todayCalls} />
+          <NavItem href="/crm/today" icon={PhoneCall} label="Outreach" badge={(profile.todayCalls ?? 0) + (profile.todayVisits ?? 0) ? `${profile.todayCalls ?? 0} | ${profile.todayVisits ?? 0}` : 0} />
           <NavItem href="/crm" icon={BookUser} label="CRM" />
           <NavItem href="/notifications" icon={Bell} label="Notifications" badge={profile.unreadNotifications} />
           <NavItem href="/messages" icon={Mail} label="Messages" />

@@ -39,7 +39,7 @@ function NavLink({
   icon: LucideIcon;
   label: string;
   collapsed: boolean;
-  badge?: number;
+  badge?: number | string;
 }) {
   const pathname = usePathname();
   const active = pathname === href || (pathname?.startsWith(href + "/") && !(href === "/crm" && /^\/crm\/(today|visits)$/.test(pathname))) || (href === "/crm/today" && pathname === "/crm/visits");
@@ -59,14 +59,14 @@ function NavLink({
         <Icon size={18} />
         {collapsed && badge ? (
           <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
-            {badge > 99 ? "99+" : badge}
+            {typeof badge === "number" && badge > 99 ? "99+" : badge}
           </span>
         ) : null}
       </span>
       {!collapsed && <span className="truncate">{label}</span>}
       {!collapsed && badge ? (
         <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white">
-          {badge > 99 ? "99+" : badge}
+          {typeof badge === "number" && badge > 99 ? "99+" : badge}
         </span>
       ) : null}
     </Link>
@@ -78,10 +78,11 @@ interface SidebarDesktopProps {
   isFounder: boolean;
   showTasksLink: boolean;
   todayCalls?: number;
+  todayVisits?: number;
   unreadNotifications?: number;
 }
 
-export default function SidebarDesktop({ dashboardPath, isFounder, showTasksLink, todayCalls = 0, unreadNotifications = 0 }: SidebarDesktopProps) {
+export default function SidebarDesktop({ dashboardPath, isFounder, showTasksLink, todayCalls = 0, todayVisits = 0, unreadNotifications = 0 }: SidebarDesktopProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -128,7 +129,7 @@ export default function SidebarDesktop({ dashboardPath, isFounder, showTasksLink
             <NavLink href="/tasks" icon={ClipboardList} label="Tasks" collapsed={collapsed} />
           )}
           <NavLink href="/my-tasks" icon={CheckSquare} label="My Tasks" collapsed={collapsed} />
-          <NavLink href="/crm/today" icon={PhoneCall} label="Outreach" collapsed={collapsed} badge={todayCalls} />
+          <NavLink href="/crm/today" icon={PhoneCall} label="Outreach" collapsed={collapsed} badge={todayCalls + todayVisits ? `${todayCalls} | ${todayVisits}` : 0} />
           <NavLink href="/crm" icon={BookUser} label="CRM" collapsed={collapsed} />
           <NavLink href="/notifications" icon={Bell} label="Notifications" collapsed={collapsed} badge={unreadNotifications} />
           <NavLink href="/messages" icon={Mail} label="Messages" collapsed={collapsed} />
