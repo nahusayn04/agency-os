@@ -9,7 +9,7 @@ export type OverviewLead = {
   name: string;
   sub: string;
   time?: string;
-  tag?: "Overdue" | "Today";
+  tag?: "Overdue" | "Today" | "Visit";
 };
 
 export type OverviewTodo = {
@@ -87,7 +87,7 @@ export async function getOverviewData(supabase: Db, userId: string): Promise<Ove
   const weekAgo = new Date(Date.now() - 7 * DAY_MS).toISOString();
   const OPEN_TASK = '("completed","approved")';
 
-  const [meet, follow, todos, tasksDue, added, closedAudit, stageRows] = await Promise.all([
+  const [meet, follow, visitRows, todos, tasksDue, added, closedAudit, stageRows] = await Promise.all([
     supabase
       .from("leads")
       .select("id, name, business_name, meeting_datetime", { count: "exact" })
@@ -106,6 +106,17 @@ export async function getOverviewData(supabase: Db, userId: string): Promise<Ove
       .not("stage", "in", '("deal_won","deal_lost")')
       .lte("next_followup", dayEnd)
       .order("next_followup", { ascending: true })
+      .limit(5),
+    // Visits waiting for today (meetings are listed separately above).
+    supabase
+      .from("leads")
+      .select("id, name, business_name, visit_at", { count: "exact" })
+      .is("deleted_at", null)
+      .is("visit_done_at", null)
+      .not("stage", "in", '("meeting","deal_won","deal_lost")')
+      .lte("visit_at", dayEnd)
+      .or(`visit_to.eq.${userId},and(visit_to.is.null,assigned_to.eq.${userId})`)
+      .order("visit_at", { ascending: true })
       .limit(5),
     supabase
       .from("todos")
@@ -153,6 +164,17 @@ export async function getOverviewData(supabase: Db, userId: string): Promise<Ove
     tag: l.next_followup && l.next_followup < dayStart ? "Overdue" : "Today",
   }));
 
+  for (const l of visitRows.data ?? []) {
+    const at = new Date(l.visit_at!);
+    const clock = at.toLocaleTimeString("en-GB", { timeZone: IST, hour: "2-digit", minute: "2-digit" });
+    followups.push({
+      id: l.id,
+      name: l.name,
+      sub: ["Visit" + (clock === "23:59" ? "" : ` ${fmtTime(l.visit_at!)}`), l.business_name].filter(Boolean).join(" · "),
+      tag: l.visit_at! < dayStart ? "Overdue" : "Visit",
+    });
+  }
+
   const nowIso = new Date().toISOString();
   const todoRows: OverviewTodo[] = (todos.data ?? []).map((t) => {
     const overdue = !!t.due_at && t.due_at < nowIso;
@@ -193,7 +215,7 @@ export async function getOverviewData(supabase: Db, userId: string): Promise<Ove
   return {
     tasksToday: tasksDue.count ?? 0,
     meetingsCount: meet.count ?? meetings.length,
-    followupsCount: follow.count ?? followups.length,
+    followupsCount: (follow.count ?? 0) + (visitRows.count ?? 0),
     meetings,
     followups,
     todos: todoRows,
