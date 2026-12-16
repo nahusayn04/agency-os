@@ -66,11 +66,12 @@ function Empty({ children }: { children: ReactNode }) {
 
 function LeadRow({ lead, kind }: { lead: OverviewLead; kind: "meeting" | "followup" }) {
   const [t1, t2] = (lead.time ?? "").split(" ");
+  const isVisit = lead.kind === "visit";
   return (
     <motion.div whileHover={{ x: 4 }}>
       <Link href={`/crm/${lead.id}`} className="flex items-center gap-3 rounded-2xl bg-muted/50 p-2.5">
         {kind === "meeting" ? (
-          <div className="min-w-[56px] rounded-xl bg-accent px-2 py-1.5 text-center text-[11px] font-bold leading-tight text-primary">
+          <div className={`min-w-[56px] rounded-xl px-2 py-1.5 text-center text-[11px] font-bold leading-tight ${isVisit ? "bg-green-500/15 text-green-600" : "bg-accent text-primary"}`}>
             {t1}
             <br />
             {t2}
@@ -90,10 +91,12 @@ function LeadRow({ lead, kind }: { lead: OverviewLead; kind: "meeting" | "follow
               ? "bg-destructive/10 text-destructive"
               : lead.tag === "Today"
               ? "bg-amber-500/15 text-amber-600"
+              : kind === "meeting" && isVisit
+              ? "bg-green-500/15 text-green-600"
               : "bg-accent text-primary"
           }`}
         >
-          {kind === "meeting" ? "Meeting" : lead.tag}
+          {kind === "meeting" ? (isVisit ? "Visit" : "Meeting") : lead.tag}
         </span>
       </Link>
     </motion.div>
@@ -481,7 +484,7 @@ export function DashboardOverview({
         </motion.div>
 
         <section className="grid gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(220px,0.8fr)_minmax(0,1.2fr)_minmax(0,1.2fr)]">
-          <motion.div variants={item} className="flex min-w-0 flex-col justify-center rounded-2xl bg-primary p-5 text-primary-foreground shadow-card lg:col-span-2 xl:col-span-1">
+          <motion.div variants={item} className="flex min-w-0 flex-col justify-center self-start rounded-2xl bg-primary p-5 text-primary-foreground shadow-card lg:col-span-2 xl:col-span-1">
             <p className="text-sm text-white/80">Tasks today</p>
             <p className="text-5xl font-bold leading-tight">
               <CountUp to={data.tasksToday} />
@@ -506,9 +509,9 @@ export function DashboardOverview({
             {checkIn}
             {flashTask}
             <div className={card}>
-              <h3 className="mb-3 text-sm font-semibold">Today’s meetings</h3>
+              <h3 className="mb-3 text-sm font-semibold">Today’s meetings &amp; visits</h3>
               <div className="space-y-2">
-                {data.meetings.length === 0 ? <Empty>No meetings today</Empty> : data.meetings.map((m) => <LeadRow key={m.id} lead={m} kind="meeting" />)}
+                {data.meetings.length === 0 ? <Empty>No meetings or visits today</Empty> : data.meetings.map((m) => <LeadRow key={m.id} lead={m} kind="meeting" />)}
               </div>
             </div>
           </motion.div>

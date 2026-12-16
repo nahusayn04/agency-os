@@ -129,7 +129,7 @@ export default function SidebarDesktop({ dashboardPath, isFounder, showTasksLink
             <NavLink href="/tasks" icon={ClipboardList} label="Tasks" collapsed={collapsed} />
           )}
           <NavLink href="/my-tasks" icon={CheckSquare} label="My Tasks" collapsed={collapsed} />
-          <NavLink href="/crm/today" icon={PhoneCall} label="Outreach" collapsed={collapsed} badge={todayCalls + todayVisits ? `${todayCalls} | ${todayVisits}` : 0} />
+          <NavLink href="/crm/today" icon={PhoneCall} label="Outreach" collapsed={collapsed} />
           <NavLink href="/crm" icon={BookUser} label="CRM" collapsed={collapsed} />
           <NavLink href="/notifications" icon={Bell} label="Notifications" collapsed={collapsed} badge={unreadNotifications} />
           <NavLink href="/messages" icon={Mail} label="Messages" collapsed={collapsed} />

@@ -11,6 +11,18 @@ export interface SearchResultItem {
   title: string;
   subtitle: string | null;
   href: string;
+  /** Where the searched word was found, when it is not already in title/subtitle. */
+  match?: string | null;
+}
+
+function findMatch(query: string, shown: (string | null)[], fields: [string, string | null | undefined][]): string | null {
+  const q = query.toLowerCase();
+  const visible = shown.filter(Boolean).join(" ").toLowerCase();
+  if (visible.includes(q)) return null;
+  for (const [label, value] of fields) {
+    if (value && value.toLowerCase().includes(q)) return `${label}: ${value}`;
+  }
+  return null;
 }
 
 // Global search across Tasks, CRM Leads, and (admin-only) Users.
@@ -36,7 +48,7 @@ export async function globalSearchAction(rawQuery: string): Promise<SearchResult
 
   const leadsQuery = supabase
     .from("leads")
-    .select("id, name, business_name, phone, stage")
+    .select("id, name, business_name, phone, email, stage")
     .is("deleted_at", null)
     .or(
       `name.ilike.${like},business_name.ilike.${like},phone.ilike.${like},email.ilike.${like}`
@@ -77,14 +89,29 @@ export async function globalSearchAction(rawQuery: string): Promise<SearchResult
     name: string;
     business_name: string | null;
     phone: string | null;
+    email: string | null;
     stage: string;
   }[]) {
+    const title = l.business_name || l.name;
+    // Name is always shown: as the title, or next to the phone when the title is the business.
+    const subtitle = [
+      l.business_name && l.name && l.name !== l.business_name ? l.name : null,
+      l.phone || l.stage.replace(/_/g, " "),
+    ]
+      .filter(Boolean)
+      .join(" · ");
     results.push({
       id: l.id,
       type: "lead",
-      title: l.business_name || l.name,
-      subtitle: l.phone || l.stage.replace(/_/g, " "),
+      title,
+      subtitle,
       href: `/crm/${l.id}`,
+      match: findMatch(query, [title, subtitle], [
+        ["Name", l.name],
+        ["Business", l.business_name],
+        ["Phone", l.phone],
+        ["Email", l.email],
+      ]),
     });
   }
 
@@ -101,6 +128,10 @@ export async function globalSearchAction(rawQuery: string): Promise<SearchResult
         title: u.name || u.email,
         subtitle: u.role.replace(/_/g, " "),
         href: `/admin/users`,
+        match: findMatch(query, [u.name || u.email, u.role], [
+          ["Name", u.name],
+          ["Email", u.email],
+        ]),
       });
     }
   }

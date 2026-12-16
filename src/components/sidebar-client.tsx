@@ -83,7 +83,7 @@ export default function SidebarClient({ profile }: {
           <NavItem href={profile.dashboardPath} icon={LayoutDashboard} label="Dashboard" />
           {showTasksLink && <NavItem href="/tasks" icon={ClipboardList} label="Tasks" />}
           <NavItem href="/my-tasks" icon={CheckSquare} label="My Tasks" />
-          <NavItem href="/crm/today" icon={PhoneCall} label="Outreach" badge={(profile.todayCalls ?? 0) + (profile.todayVisits ?? 0) ? `${profile.todayCalls ?? 0} | ${profile.todayVisits ?? 0}` : 0} />
+          <NavItem href="/crm/today" icon={PhoneCall} label="Outreach" />
           <NavItem href="/crm" icon={BookUser} label="CRM" />
           <NavItem href="/notifications" icon={Bell} label="Notifications" badge={profile.unreadNotifications} />
           <NavItem href="/messages" icon={Mail} label="Messages" />

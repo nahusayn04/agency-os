@@ -224,13 +224,17 @@ export function NotificationBell({ userId }: { userId: string }) {
   }, [userId, supabase]);
 
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
+    function handleClickOutside(event: MouseEvent | TouchEvent) {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("touchstart", handleClickOutside as unknown as EventListener);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside as unknown as EventListener);
+    };
   }, []);
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
@@ -282,15 +286,7 @@ export function NotificationBell({ userId }: { userId: string }) {
   return (
     <div className="relative" ref={containerRef}>
       <button
-        onClick={() => {
-          // Phones: skip the cramped dropdown and open the full page.
-          if (window.matchMedia("(max-width: 639px)").matches) {
-            setIsOpen(false);
-            router.push("/notifications");
-            return;
-          }
-          setIsOpen(!isOpen);
-        }}
+        onClick={() => setIsOpen(!isOpen)}
         className="relative p-2 rounded-md hover:bg-accent text-muted-foreground hover:text-foreground focus:outline-none"
         aria-label="Open notifications"
       >
@@ -303,7 +299,7 @@ export function NotificationBell({ userId }: { userId: string }) {
       </button>
 
       {isOpen && (
-        <div className="glass-card absolute right-0 mt-2 z-50 w-80 rounded-md p-2 shadow-md text-popover-foreground">
+        <div className="glass-card fixed inset-x-2 top-[calc(3.5rem+env(safe-area-inset-top,0px)+0.5rem)] z-50 max-h-[calc(100dvh-5rem-env(safe-area-inset-top,0px))] overflow-hidden rounded-md p-2 shadow-md text-popover-foreground sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 sm:max-h-none">
           <div className="flex items-center justify-between border-b border-border pb-2 mb-2 px-2">
             <span className="text-xs font-semibold">Notifications</span>
             <div className="flex items-center gap-2">
@@ -328,7 +324,7 @@ export function NotificationBell({ userId }: { userId: string }) {
             </div>
           </div>
 
-          <div className="max-h-80 overflow-y-auto space-y-1">
+          <div className="max-h-[60dvh] overflow-y-auto space-y-1 sm:max-h-80">
             {notifications.length === 0 ? (
               <div className="p-4 text-center text-xs text-muted-foreground">
                 No notifications.

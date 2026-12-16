@@ -9,6 +9,7 @@ export type OverviewLead = {
   name: string;
   sub: string;
   time?: string;
+  kind?: "meeting" | "visit";
   tag?: "Overdue" | "Today" | "Visit";
 };
 
@@ -117,7 +118,7 @@ export async function getOverviewData(supabase: Db, userId: string): Promise<Ove
       .lte("visit_at", dayEnd)
       .or(`visit_to.eq.${userId},and(visit_to.is.null,assigned_to.eq.${userId})`)
       .order("visit_at", { ascending: true })
-      .limit(5),
+      .limit(20),
     supabase
       .from("todos")
       .select("id, title, due_at", { count: "exact" })
@@ -153,7 +154,9 @@ export async function getOverviewData(supabase: Db, userId: string): Promise<Ove
     name: l.name,
     sub: l.business_name ?? "Meeting",
     time: l.meeting_datetime ? fmtTime(l.meeting_datetime) : undefined,
+    kind: "meeting",
   }));
+  const meetingTs = new Map<string, string>((meet.data ?? []).map((l) => [l.id, l.meeting_datetime ?? ""]));
 
   const followups: OverviewLead[] = (follow.data ?? []).map((l) => ({
     id: l.id,
@@ -164,16 +167,36 @@ export async function getOverviewData(supabase: Db, userId: string): Promise<Ove
     tag: l.next_followup && l.next_followup < dayStart ? "Overdue" : "Today",
   }));
 
-  for (const l of visitRows.data ?? []) {
+  // Visits: today's go next to meetings (tagged "Visit"); overdue ones stay in follow-ups.
+  const allVisits = visitRows.data ?? [];
+  let overdueVisits = 0;
+  for (const l of allVisits) {
     const at = new Date(l.visit_at!);
     const clock = at.toLocaleTimeString("en-GB", { timeZone: IST, hour: "2-digit", minute: "2-digit" });
-    followups.push({
-      id: l.id,
-      name: l.name,
-      sub: ["Visit" + (clock === "23:59" ? "" : ` ${fmtTime(l.visit_at!)}`), l.business_name].filter(Boolean).join(" · "),
-      tag: l.visit_at! < dayStart ? "Overdue" : "Visit",
-    });
+    if (l.visit_at! >= dayStart) {
+      meetings.push({
+        id: l.id,
+        name: l.name,
+        sub: l.business_name ?? "Visit",
+        time: clock === "23:59" ? "All day" : fmtTime(l.visit_at!),
+        kind: "visit",
+      });
+      meetingTs.set(l.id, l.visit_at!);
+    } else {
+      overdueVisits++;
+      if (overdueVisits <= 5) {
+        followups.push({
+          id: l.id,
+          name: l.name,
+          sub: ["Visit", l.business_name].filter(Boolean).join(" · "),
+          tag: "Overdue",
+        });
+      }
+    }
   }
+  meetings.sort((a, b) => (meetingTs.get(a.id) ?? "").localeCompare(meetingTs.get(b.id) ?? ""));
+  const todayVisits = allVisits.length - overdueVisits;
+  const overdueVisitsTotal = Math.max(0, (visitRows.count ?? allVisits.length) - todayVisits);
 
   const nowIso = new Date().toISOString();
   const todoRows: OverviewTodo[] = (todos.data ?? []).map((t) => {
@@ -214,8 +237,8 @@ export async function getOverviewData(supabase: Db, userId: string): Promise<Ove
 
   return {
     tasksToday: tasksDue.count ?? 0,
-    meetingsCount: meet.count ?? meetings.length,
-    followupsCount: (follow.count ?? 0) + (visitRows.count ?? 0),
+    meetingsCount: (meet.count ?? 0) + todayVisits,
+    followupsCount: (follow.count ?? 0) + overdueVisitsTotal,
     meetings,
     followups,
     todos: todoRows,

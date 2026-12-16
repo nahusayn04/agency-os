@@ -17,6 +17,27 @@ const TYPE_LABEL: Record<SearchResultItem["type"], string> = {
   user: "User",
 };
 
+// Wraps the searched word in <mark> so it is visible in every result.
+function Highlight({ text, query }: { text: string; query: string }) {
+  const q = query.trim();
+  if (!q) return <>{text}</>;
+  const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const parts = text.split(new RegExp(`(${escaped})`, "gi"));
+  return (
+    <>
+      {parts.map((part, i) =>
+        part.toLowerCase() === q.toLowerCase() ? (
+          <mark key={i} className="rounded-sm bg-primary/20 px-0.5 text-inherit">
+            {part}
+          </mark>
+        ) : (
+          <span key={i}>{part}</span>
+        )
+      )}
+    </>
+  );
+}
+
 // Shared search state/logic used by both the desktop bar and the
 // mobile overlay, so the debounce + race-condition + error handling
 // only needs to live in one place.
@@ -118,10 +139,17 @@ function SearchResultsList({
           >
             <Icon className="h-3.5 w-3.5 mt-0.5 text-muted-foreground shrink-0" />
             <span className="flex-1 min-w-0">
-              <span className="font-semibold block truncate">{item.title}</span>
+              <span className="font-semibold block truncate">
+                <Highlight text={item.title} query={query} />
+              </span>
               {item.subtitle && (
                 <span className="text-muted-foreground block truncate capitalize">
-                  {item.subtitle}
+                  <Highlight text={item.subtitle} query={query} />
+                </span>
+              )}
+              {item.match && (
+                <span className="text-muted-foreground block truncate">
+                  <Highlight text={item.match} query={query} />
                 </span>
               )}
             </span>
