@@ -173,7 +173,7 @@ export function PendingApprovalSection({
       .filter((t) => matchesFilter(t.status, filter))
       .filter((t) => (memberFilter === "all" ? true : t.assignedToName === memberFilter))
       .filter((t) => (dateFilter === "all" ? true : isWithin(t.updatedAt, dateFilter)));
-  }, [tasks, removedIds, isFounder, tab, filter, memberFilter, dateFilter]);
+  }, [tasks, removedIds, isFounder, tab, currentUserId, filter, memberFilter, dateFilter]);
 
   function approve(taskId: string) {
     setError(null);

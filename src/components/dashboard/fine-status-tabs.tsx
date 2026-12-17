@@ -62,7 +62,10 @@ export function FineStatusTabs({
   // Team Fines (adminActions) never shows a "submitted" tab — those fines
   // live only in Payment Review. Own "My Fines" view keeps it, so the person
   // can track their own payment while it's awaiting confirmation.
-  const TABS = adminActions ? TABS_BASE : [TABS_BASE[0], TAB_SUBMITTED, TABS_BASE[1], TABS_BASE[2]];
+  const TABS = useMemo(
+    () => (adminActions ? TABS_BASE : [TABS_BASE[0], TAB_SUBMITTED, TABS_BASE[1], TABS_BASE[2]]),
+    [adminActions]
+  );
   const visibleFines = adminActions ? fines.filter((f) => f.status !== "submitted") : fines;
 
   const [tab, setTab] = useState<TabKey | null>(null);

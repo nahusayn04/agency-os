@@ -82,7 +82,7 @@ interface SidebarDesktopProps {
   unreadNotifications?: number;
 }
 
-export default function SidebarDesktop({ dashboardPath, isFounder, showTasksLink, todayCalls = 0, todayVisits = 0, unreadNotifications = 0 }: SidebarDesktopProps) {
+export default function SidebarDesktop({ dashboardPath, isFounder, showTasksLink, unreadNotifications = 0 }: SidebarDesktopProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [mounted, setMounted] = useState(false);
 
