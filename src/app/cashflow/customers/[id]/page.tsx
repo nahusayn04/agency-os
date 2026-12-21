@@ -9,7 +9,8 @@ import { Card, SectionLabel } from "@/components/cashflow/ui";
 import { addDays, dealName, fmtDate, inr, rel, daysAgo, shortDate, todayIST } from "@/lib/cashflow/calc";
 import { getCashflowData } from "@/lib/cashflow/data";
 
-export default async function CustomerPage({ params }: { params: { id: string } }) {
+export default async function CustomerPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const { rows, settings } = await getCashflowData();
   const c = rows.find((r) => r.id === params.id);
   if (!c) notFound();

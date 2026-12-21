@@ -11,10 +11,11 @@ const LOGIN_ERRORS: Record<string, string> = {
 };
 
 interface LoginPageProps {
-  searchParams: { error?: string };
+  searchParams: Promise<{ error?: string }>;
 }
 
-export default function LoginPage({ searchParams }: LoginPageProps) {
+export default async function LoginPage(props: LoginPageProps) {
+  const searchParams = await props.searchParams;
   const serverError = searchParams.error
     ? LOGIN_ERRORS[searchParams.error] ?? "An error occurred. Please try again."
     : null;

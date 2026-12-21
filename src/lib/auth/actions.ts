@@ -91,11 +91,11 @@ export async function logoutAction(): Promise<void> {
     });
   } catch {
     await supabase.auth.signOut();
-    cookies().delete("agencyos_role_cache");
+    (await cookies()).delete("agencyos_role_cache");
     redirect("/login?error=audit_failed");
   }
 
   await supabase.auth.signOut();
-  cookies().delete("agencyos_role_cache");
+  (await cookies()).delete("agencyos_role_cache");
   redirect("/login");
 }

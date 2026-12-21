@@ -6,11 +6,12 @@ import { CrmFilterButton, CrmFiltersProvider } from "@/components/crm/crm-filter
 import { getAssignableUsers } from "@/lib/crm/actions";
 import { LEAD_STAGES } from "@/lib/types/crm";
 
-export default async function CrmPage({
-  searchParams,
-}: {
-  searchParams?: { error?: string };
-}) {
+export default async function CrmPage(
+  props: {
+    searchParams?: Promise<{ error?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const profile = await requireUserProfile();
   const supabase = createClient();
 

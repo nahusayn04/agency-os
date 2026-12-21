@@ -14,10 +14,11 @@ import type { UserRole } from "@/lib/types/database";
 import { PERFORMANCE_OVERRIDE_ACTION } from "@/lib/types/performance";
 
 interface TeamProfilePageProps {
-  params: { userId: string };
+  params: Promise<{ userId: string }>;
 }
 
-export default async function TeamProfilePage({ params }: TeamProfilePageProps) {
+export default async function TeamProfilePage(props: TeamProfilePageProps) {
+  const params = await props.params;
   const viewer = await requireUserProfile();
 
   if (!canViewTeamProfile(viewer, params.userId)) {

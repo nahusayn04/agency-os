@@ -7,7 +7,8 @@ import { VisitList } from "@/components/visits/visit-list";
 
 export const dynamic = "force-dynamic";
 
-export default async function VisitsPage({ searchParams }: { searchParams: { all?: string } }) {
+export default async function VisitsPage(props: { searchParams: Promise<{ all?: string }> }) {
+  const searchParams = await props.searchParams;
   const profile = await requireUserProfile();
   const admin = ["admin", "super_admin"].includes(profile.role || "");
   const all = admin && searchParams.all === "1";

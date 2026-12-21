@@ -12,7 +12,7 @@ import type { TaskPriority, TaskStatus } from "@/lib/types/tasks";
 import { formatDateTime } from "@/lib/utils";
 
 interface TaskDetailPageProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 function stripTimeChunk(text: string): string {
@@ -26,7 +26,8 @@ function formatTime(secs: number) {
   return `${h}h ${m}m ${s}s`;
 }
 
-export default async function TaskDetailPage({ params }: TaskDetailPageProps) {
+export default async function TaskDetailPage(props: TaskDetailPageProps) {
+  const params = await props.params;
   const profile = await requireUserProfile();
   const supabase = createClient();
 

@@ -8,7 +8,8 @@ import { Avatar, Card, Pill, SectionLabel, btnSoft } from "@/components/hisab/ui
 import { addDays, dealName, fmtDate, inr, rel, daysAgo, shortDate, todayIST } from "@/lib/hisab/calc";
 import { getHisabData } from "@/lib/hisab/data";
 
-export default async function CustomerPage({ params }: { params: { id: string } }) {
+export default async function CustomerPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const { rows, settings } = await getHisabData();
   const c = rows.find((r) => r.id === params.id);
   if (!c) notFound();

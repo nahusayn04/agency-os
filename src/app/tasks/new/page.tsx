@@ -7,11 +7,12 @@ import { createTaskAction, getAssignableMembers } from "@/lib/tasks/actions";
 import { CreateTaskForm } from "@/components/tasks/create-task-form";
 import { CreateFlashTaskForm } from "@/components/tasks/create-flash-task-form";
 
-export default async function NewTaskPage({
-  searchParams,
-}: {
-  searchParams?: { type?: string; error?: string };
-}) {
+export default async function NewTaskPage(
+  props: {
+    searchParams?: Promise<{ type?: string; error?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const profile = await requireUserProfile();
   if (!canManageTasks(profile.role)) redirect("/my-tasks");
 

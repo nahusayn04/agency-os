@@ -40,11 +40,12 @@ function Section({
   );
 }
 
-export default async function TodayCallsPage({
-  searchParams,
-}: {
-  searchParams?: { date?: string; who?: string };
-}) {
+export default async function TodayCallsPage(
+  props: {
+    searchParams?: Promise<{ date?: string; who?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const profile = await requireUserProfile();
   const isMember = profile.role === "member";
   const everyone = !isMember && searchParams?.who === "all";

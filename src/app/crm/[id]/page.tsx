@@ -10,10 +10,11 @@ import { LEAD_STAGE_LABELS, type LeadStage } from "@/lib/types/crm";
 import { formatDate } from "@/lib/utils";
 
 interface LeadDetailPageProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
-export default async function LeadDetailPage({ params }: LeadDetailPageProps) {
+export default async function LeadDetailPage(props: LeadDetailPageProps) {
+  const params = await props.params;
   const profile = await requireUserProfile();
   const supabase = createClient();
 

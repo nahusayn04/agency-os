@@ -6,11 +6,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { canManageTasks } from "@/lib/tasks/permissions";
 import { PendingApprovalSection, type PendingApprovalTask } from "@/components/tasks/pending-approval-section";
 
-export default async function TasksPage({
-  searchParams,
-}: {
-  searchParams?: { error?: string };
-}) {
+export default async function TasksPage(
+  props: {
+    searchParams?: Promise<{ error?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const profile = await requireUserProfile();
   const supabase = createClient();
 

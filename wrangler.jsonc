@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "agency-os",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "images": { "binding": "IMAGES" },
+  // Server code Supabase (Seoul) ke paas chalega, isse database calls tez hongi
+  "placement": { "region": "aws:ap-northeast-2" },
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}

@@ -6,7 +6,8 @@ import { getCashflowData } from "@/lib/cashflow/data";
 
 type SP = Record<string, string | undefined>;
 
-export default async function HistoryPage({ searchParams }: { searchParams: SP }) {
+export default async function HistoryPage(props: { searchParams: Promise<SP> }) {
+  const searchParams = await props.searchParams;
   const { rows, payments, expenses, settings } = await getCashflowData();
 
   const today = todayIST();
