@@ -34,6 +34,25 @@ export default async function TodayCallsPage(
     return "/crm/today" + (qs ? "?" + qs : "");
   };
 
+  const filters = !isMember && (
+    <div className="flex gap-2">
+      {(["mine", "all"] as const).map((w) => (
+        <Link
+          key={w}
+          href={link(w)}
+          className={
+            "rounded-full border px-3.5 py-1.5 text-xs font-medium " +
+            (who === w
+              ? "border-primary bg-primary text-primary-foreground"
+              : "border-border bg-card text-muted-foreground")
+          }
+        >
+          {w === "mine" ? "My leads" : "Everyone"}
+        </Link>
+      ))}
+    </div>
+  );
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -50,24 +69,7 @@ export default async function TodayCallsPage(
 
       <OutreachTabs active="calls" />
 
-      {!isMember && (
-        <div className="flex gap-2">
-          {(["mine", "all"] as const).map((w) => (
-            <Link
-              key={w}
-              href={link(w)}
-              className={
-                "rounded-full border px-3.5 py-1.5 text-xs font-medium " +
-                (who === w
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card text-muted-foreground")
-              }
-            >
-              {w === "mine" ? "My leads" : "Everyone"}
-            </Link>
-          ))}
-        </div>
-      )}
+      {total === 0 && filters}
 
       {total === 0 ? (
         <div className="rounded-2xl border bg-card p-8 text-center shadow-card">
@@ -79,7 +81,7 @@ export default async function TodayCallsPage(
           </p>
         </div>
       ) : (
-        <CallSections overdue={data.overdue} callbacks={data.callbacks} meetings={data.meetings} showAssignee={everyone} />
+        <CallSections overdue={data.overdue} callbacks={data.callbacks} meetings={data.meetings} showAssignee={everyone} filters={filters} />
       )}
     </div>
   );

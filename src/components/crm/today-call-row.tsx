@@ -68,9 +68,9 @@ export function TodayCallRow({
   }
 
   return (
-    <div className="space-y-3 rounded-2xl border bg-card p-3 shadow-card">
+    <div className="min-w-0 space-y-3 rounded-2xl border bg-card p-3 shadow-card">
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <Link href={"/crm/" + lead.id} className="block truncate text-sm font-semibold">
             {lead.name}
           </Link>

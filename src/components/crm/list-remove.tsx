@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import { removeFromListAction } from "@/lib/crm/actions";
@@ -9,15 +10,20 @@ export function useListRemove(list: "calls" | "visits") {
   const router = useRouter();
   const [selected, setSelected] = useState<string[]>([]);
   const [selecting, setSelecting] = useState(false);
+  const [confirmIds, setConfirmIds] = useState<string[] | null>(null);
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
 
   const toggle = (id: string) =>
     setSelected((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
 
-  function remove(ids: string[]) {
-    const what = list === "calls" ? "calls" : "visits";
-    if (!window.confirm(`Remove ${ids.length} lead(s) from ${what}?`)) return;
+  // Opens the confirm box; confirm() does the actual removal.
+  const remove = (ids: string[]) => setConfirmIds(ids);
+
+  function confirm() {
+    const ids = confirmIds;
+    if (!ids) return;
+    setConfirmIds(null);
     startTransition(async () => {
       const res = await removeFromListAction(ids, list);
       setError("error" in res ? res.error ?? "" : "");
@@ -33,7 +39,7 @@ export function useListRemove(list: "calls" | "visits") {
     setSelected([]);
   };
 
-  return { selecting, selected, toggle, remove, start, stop, error, pending };
+  return { list, selecting, selected, toggle, remove, confirm, confirmIds, dismiss: () => setConfirmIds(null), start, stop, error, pending };
 }
 
 export type ListRemove = ReturnType<typeof useListRemove>;
@@ -64,10 +70,27 @@ export function CardTools({ id, tools }: { id: string; tools: ListRemove }) {
   );
 }
 
-export function SelectionBar({ tools }: { tools: ListRemove }) {
+export function SelectionBar({ tools, left }: { tools: ListRemove; left?: ReactNode }) {
   return (
     <>
       {tools.error && <p role="alert" className="text-sm text-red-600">{tools.error}</p>}
+      {tools.confirmIds &&
+        createPortal(
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={tools.dismiss}>
+            <div role="dialog" aria-modal="true" aria-label="Confirm removal" className="w-full max-w-xs space-y-3 rounded-2xl bg-card p-4 text-foreground shadow-card" onClick={(e) => e.stopPropagation()}>
+              <h2 className="text-sm font-semibold">Remove from {tools.list}?</h2>
+              <p className="text-sm text-muted-foreground">
+                {tools.confirmIds.length === 1 ? "This lead" : `${tools.confirmIds.length} leads`} will leave the list. The stage stays the same.
+              </p>
+              <div className="flex justify-end gap-2 text-sm font-semibold">
+                <button type="button" onClick={tools.dismiss} className="rounded-lg px-3 py-2">Keep</button>
+                <button type="button" onClick={tools.confirm} className="rounded-lg bg-primary px-4 py-2 text-primary-foreground">Remove</button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+      {left && tools.selecting && left}
       {tools.selecting ? (
         <div className="sticky top-2 z-20 flex items-center justify-between rounded-xl border bg-card px-3 py-2 text-sm shadow-card">
           <span>{tools.selected.length} selected</span>
@@ -77,8 +100,9 @@ export function SelectionBar({ tools }: { tools: ListRemove }) {
           </div>
         </div>
       ) : (
-        <div className="flex justify-end">
-          <button type="button" onClick={tools.start} className="rounded-xl border bg-card px-4 py-2 text-sm font-semibold text-muted-foreground">Select</button>
+        <div className="flex items-center justify-between gap-2">
+          <div>{left}</div>
+          <button type="button" onClick={tools.start} className="rounded-full border bg-card px-3.5 py-1.5 text-xs font-medium text-muted-foreground">Select</button>
         </div>
       )}
     </>
