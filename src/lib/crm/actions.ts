@@ -1342,3 +1342,64 @@ export async function setLeadCategoryAction(
   revalidatePath("/crm");
   return { success: true, category: value };
 }
+
+// Takes leads off the Calls or Visits list. The stage is never changed.
+export async function removeFromListAction(ids: string[], list: "calls" | "visits") {
+  const profile = await requireUserProfile();
+  const supabase = createClient();
+
+  const { data: leads, error } = await supabase
+    .from("leads")
+    .select("id, stage, assigned_to, next_followup, meeting_datetime, visit_at")
+    .in("id", ids);
+  if (error || !leads?.length) return { error: error?.message ?? "Lead not found." };
+
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  let failed = ids.length - leads.length;
+
+  for (const lead of leads) {
+    if (list === "calls" && profile.role === "member" && lead.assigned_to !== profile.id) {
+      failed++;
+      continue;
+    }
+
+    const values: Record<string, null> = {};
+    if (list === "visits") {
+      values.visit_at = null;
+      // A meeting today also puts the lead in Visits.
+      const meetingDay = lead.meeting_datetime
+        ? new Date(lead.meeting_datetime).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" })
+        : "";
+      if (lead.stage === "meeting" && meetingDay === today) values.meeting_datetime = null;
+    } else if (lead.stage === "meeting") {
+      values.meeting_datetime = null;
+    } else {
+      values.next_followup = null;
+    }
+
+    const { data: saved, error: updateError } = await supabase
+      .from("leads")
+      .update(values)
+      .eq("id", lead.id)
+      .select("id");
+    if (updateError || !saved?.length) {
+      failed++;
+      continue;
+    }
+
+    await writeLeadAuditEntries(supabase, {
+      leadId: lead.id,
+      userId: profile.id,
+      changes: Object.keys(values).map((field) => ({
+        field,
+        oldValue: (lead as Record<string, string | null>)[field] ?? null,
+        newValue: null,
+      })),
+    }).catch(() => {});
+  }
+
+  revalidatePath("/crm");
+  revalidatePath("/crm/today");
+  revalidatePath("/crm/visits");
+  return failed ? { error: `${failed} lead(s) could not be removed.` } : {};
+}

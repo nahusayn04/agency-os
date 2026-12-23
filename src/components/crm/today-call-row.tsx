@@ -12,6 +12,7 @@ import {
   appendNote,
   formatCallbackLabel,
 } from "@/components/crm/crm-dialogs";
+import { CardTools, type ListRemove } from "@/components/crm/list-remove";
 import { CallLink } from "@/components/crm/call-link";
 import { toWhatsappNumber } from "@/lib/crm/call-tracking";
 
@@ -33,10 +34,12 @@ export function TodayCallRow({
   lead,
   kind,
   showAssignee,
+  tools,
 }: {
   lead: TodayRowLead;
   kind: "overdue" | "callback" | "meeting";
   showAssignee: boolean;
+  tools: ListRemove;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -78,6 +81,7 @@ export function TodayCallRow({
         <span className="shrink-0 rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-medium text-primary">
           {LEAD_STAGE_LABELS[lead.stage as LeadStage] ?? lead.stage}
         </span>
+        <CardTools id={lead.id} tools={tools} />
       </div>
 
       <p

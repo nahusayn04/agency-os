@@ -2,43 +2,11 @@ import { OutreachTabs } from "@/components/crm/outreach-tabs";
 import Link from "next/link";
 import { requireUserProfile } from "@/lib/auth/session";
 import { getTodayDateString } from "@/lib/auth/attendance";
-import { getTodayCallsData, type TodayCallLead } from "@/lib/crm/today-calls";
-import { TodayCallRow } from "@/components/crm/today-call-row";
+import { getTodayCallsData } from "@/lib/crm/today-calls";
+import { CallSections } from "@/components/crm/call-sections";
 import { TodayDatePicker } from "@/components/crm/today-date-picker";
 
 export const dynamic = "force-dynamic";
-
-function Section({
-  title,
-  tone,
-  leads,
-  kind,
-  showAssignee,
-}: {
-  title: string;
-  tone?: "red";
-  leads: TodayCallLead[];
-  kind: "overdue" | "callback" | "meeting";
-  showAssignee: boolean;
-}) {
-  if (leads.length === 0) return null;
-  return (
-    <section className="space-y-2">
-      <h2
-        className={
-          "text-sm font-semibold " + (tone === "red" ? "text-red-600 dark:text-red-400" : "")
-        }
-      >
-        {title} <span className="font-normal text-muted-foreground">({leads.length})</span>
-      </h2>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {leads.map((l) => (
-          <TodayCallRow key={l.id} lead={l} kind={kind} showAssignee={showAssignee} />
-        ))}
-      </div>
-    </section>
-  );
-}
 
 export default async function TodayCallsPage(
   props: {
@@ -111,11 +79,7 @@ export default async function TodayCallsPage(
           </p>
         </div>
       ) : (
-        <>
-          <Section title="Overdue" tone="red" leads={data.overdue} kind="overdue" showAssignee={everyone} />
-          <Section title="Callbacks" leads={data.callbacks} kind="callback" showAssignee={everyone} />
-          <Section title="Meetings" leads={data.meetings} kind="meeting" showAssignee={everyone} />
-        </>
+        <CallSections overdue={data.overdue} callbacks={data.callbacks} meetings={data.meetings} showAssignee={everyone} />
       )}
     </div>
   );

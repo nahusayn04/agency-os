@@ -4,11 +4,13 @@ import { useRouter } from "next/navigation";
 import type { Visit } from "@/lib/visits/data";
 import { markVisited } from "@/lib/visits/actions";
 import { TimeSheet } from "@/components/visits/time-sheet";
+import { CardTools, SelectionBar, useListRemove } from "@/components/crm/list-remove";
 import { NextStep } from "@/components/visits/next-step";
 import { EditLead } from "@/components/visits/edit-field";
 
 export function VisitList({ visits, showWho, members }: { visits: Visit[]; showWho: boolean; members: { id: string; name: string }[] }) {
   const router = useRouter();
+  const tools = useListRemove("visits");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [asking, setAsking] = useState<Visit | null>(null);
@@ -29,6 +31,7 @@ export function VisitList({ visits, showWho, members }: { visits: Visit[]; showW
   return (
     <div className="space-y-3">
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      <SelectionBar tools={tools} />
       {asking && <NextStep visit={asking} onClose={() => setAsking(null)} />}
       {timing && <TimeSheet visit={timing} timed={timed(timing)} members={members} onClose={() => setTiming(null)} />}
       {visits.filter((v) => !v.done).map((v) => (
@@ -44,6 +47,7 @@ export function VisitList({ visits, showWho, members }: { visits: Visit[]; showW
               {v.overdue || timed(v) ? time(v) : "Set time"}
               {v.meeting && <span className="block">Meeting</span>}
             </button>
+            <CardTools id={v.id} tools={tools} />
           </div>
           <div className="grid grid-cols-3 gap-2">
             {v.address ? (

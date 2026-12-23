@@ -970,6 +970,17 @@ function LeadCard({
           {expanded ? "▴ Less" : "▾ More"}
         </button>
 
+        {expanded && lead.next_followup && (
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => onDateChange(lead.id, "next_followup", "")}
+            className={"text-[11px] underline disabled:opacity-50 " + (lead.is_hot_lead ? "text-white/90" : "text-muted-foreground")}
+          >
+            Clear
+          </button>
+        )}
+
         {/* Business-type tag (auto-guessed; tap to change) */}
         {(() => {
           const tag = getLeadCategory(lead);
