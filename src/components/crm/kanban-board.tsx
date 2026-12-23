@@ -896,8 +896,8 @@ function LeadCard({
       {/* Quick actions: Call, WhatsApp, Spoke, Callback */}
       <div
         className={
-          "grid grid-cols-[repeat(auto-fit,minmax(4.25rem,1fr))] gap-1.5 text-center text-xs font-bold [&>*]:min-w-0 [&>*]:overflow-hidden [&>*]:whitespace-nowrap " +
-          (lead.is_hot_lead ? "rounded-xl bg-card p-1.5 text-foreground" : "")
+          "grid grid-cols-4 gap-1.5 text-center text-xs font-bold [&>*]:min-w-0 [&>*]:overflow-hidden [&>*]:whitespace-nowrap " +
+          (lead.is_hot_lead ? "rounded-xl bg-card p-1 text-foreground" : "")
         }
       >
         {lead.phone ? (
