@@ -970,17 +970,6 @@ function LeadCard({
           {expanded ? "▴ Less" : "▾ More"}
         </button>
 
-        {expanded && lead.next_followup && (
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => onDateChange(lead.id, "next_followup", "")}
-            className={"text-[11px] underline disabled:opacity-50 " + (lead.is_hot_lead ? "text-white/90" : "text-muted-foreground")}
-          >
-            Clear
-          </button>
-        )}
-
         {/* Business-type tag (auto-guessed; tap to change) */}
         {(() => {
           const tag = getLeadCategory(lead);
@@ -1030,6 +1019,7 @@ function LeadCard({
           }
         >
           <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+            <div className="flex min-w-0 items-center gap-3">
             {assigneeLocked ? (
               <span
                 title="Assignee is locked once a lead leaves Call Pending"
@@ -1045,6 +1035,17 @@ function LeadCard({
                 onSelect={(userId) => onAssigneeChange(lead.id, userId)}
               />
             )}
+            {lead.next_followup && (
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => onDateChange(lead.id, "next_followup", "")}
+                className="shrink-0 underline disabled:opacity-50"
+              >
+                Clear
+              </button>
+            )}
+            </div>
             {lead.deal_value != null && (
               <span className="font-semibold text-primary">
                 {"$" + Number(lead.deal_value).toLocaleString()}
